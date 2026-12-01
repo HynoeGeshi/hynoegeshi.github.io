@@ -119,6 +119,7 @@ img{max-width:100%;display:block}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
 .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold)}
 .display{font-family:'Playfair Display',Georgia,serif;font-size:clamp(3.25rem,8vw,7.9rem);line-height:.9;letter-spacing:-.055em;margin:0;text-wrap:balance}
+.display,.section-title,.proof-card h3{overflow-wrap:anywhere}
 .section-title{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2.35rem,5vw,5rem);line-height:.95;letter-spacing:-.04em;margin:.35rem 0 1rem;text-wrap:balance}
 .lead{font-size:clamp(1.02rem,1.7vw,1.22rem);line-height:1.72;color:var(--muted);max-width:65ch}
 .muted{color:var(--muted)}

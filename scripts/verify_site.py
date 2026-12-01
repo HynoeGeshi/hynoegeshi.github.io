@@ -3,11 +3,14 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from html import unescape
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://hynoeflicks.com"
+CONTACT_EMAIL = "hynoe.flicks@gmail.com"
 PRODUCTION_PAGES = [
     "index.html",
     "booking.html",
@@ -79,6 +82,18 @@ def _local_asset_paths(html: str) -> set[str]:
     return local
 
 
+def _schema_emails(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key == "email":
+                yield from child if isinstance(child, list) else [child]
+            else:
+                yield from _schema_emails(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _schema_emails(child)
+
+
 def audit_site(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     pages = discover_html_pages(root)
@@ -117,6 +132,13 @@ def audit_site(root: Path = ROOT) -> list[str]:
         for block in audit.json_ld_blocks:
             if block.get("__invalid__"):
                 errors.append(f"{label}: invalid JSON-LD")
+            for email in _schema_emails(block):
+                if str(email).strip().lower() != CONTACT_EMAIL:
+                    errors.append(f"{label}: structured data email must be {CONTACT_EMAIL}")
+        for href in re.findall(r'<a\b[^>]+\bhref=["\']([^"\']+)["\']', audit.html, flags=re.I):
+            contact = urlsplit(unescape(href))
+            if contact.scheme.lower() == "mailto" and unquote(contact.path).lower() != CONTACT_EMAIL:
+                errors.append(f"{label}: contact email must be {CONTACT_EMAIL}")
         if "hynoegeshi.github.io" in audit.html.lower():
             errors.append(f"{label}: GitHub Pages hostname leaked into production metadata")
         if re.search(r'assets/img/p[1-8]\.jpg', audit.html, flags=re.I):
@@ -166,6 +188,12 @@ def audit_site(root: Path = ROOT) -> list[str]:
                 continue
             if not re.search(rf'<label[^>]+for=["\']{re.escape(field_id)}["\']', html, flags=re.I):
                 errors.append(f"booking.html: field {field_id} is missing an associated label")
+
+    booking_script = root / "assets" / "js" / "booking.js"
+    if not booking_script.exists():
+        errors.append("missing assets/js/booking.js")
+    elif _attr(booking_script.read_text(encoding="utf-8"), r'\bconst\s+BOOKING_EMAIL\s*=\s*["\']([^"\']*)["\']') != CONTACT_EMAIL:
+        errors.append(f"assets/js/booking.js: BOOKING_EMAIL must be {CONTACT_EMAIL}")
 
     return errors
 

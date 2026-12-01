@@ -105,6 +105,7 @@ function initBooking() {
   let current = 0;
   let submitting = false;
   let started = false;
+  let draftVersion = 0;
 
   const trackStart = (service) => {
     if (!started && normalizeService(service)) {
@@ -180,7 +181,7 @@ function initBooking() {
       reviewLongDetails.open = false;
       reviewExpandedDetails.textContent = long ? data.details : '';
     }
-    if (copyDetails) showEmailOption(data);
+    showEmailOption(data);
   };
 
   const advance = () => {
@@ -196,6 +197,7 @@ function initBooking() {
   };
 
   const hideEmailOption = () => {
+    draftVersion += 1;
     fallback.hidden = true;
     fallbackLink.removeAttribute('href');
     fallbackText.value = '';
@@ -204,6 +206,8 @@ function initBooking() {
   };
 
   const showEmailOption = (payload, expand = false) => {
+    draftVersion += 1;
+    if (copyStatus) copyStatus.textContent = '';
     const subject = `Booking Request - Hynoe Flicks - ${payload.service || 'Photography'}`;
     const body = bookingEmailBody(payload, Boolean(editingSchedule) && payload.service === EDITING_SERVICE);
     const withSubject = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(subject)}`;
@@ -232,10 +236,13 @@ function initBooking() {
   form.querySelectorAll('[data-next]').forEach((button) => button.addEventListener('click', advance));
   form.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', back));
   copyButton?.addEventListener('click', async () => {
+    const copiedVersion = draftVersion;
+    const requestText = fallbackText.value;
     try {
-      await navigator.clipboard.writeText(fallbackText.value);
-      copyStatus.textContent = 'Request copied.';
+      await navigator.clipboard.writeText(requestText);
+      if (copiedVersion === draftVersion) copyStatus.textContent = 'Request copied.';
     } catch {
+      if (copiedVersion !== draftVersion) return;
       fallbackText.focus();
       fallbackText.select();
       copyStatus.textContent = 'Request selected. Use your device’s copy command.';

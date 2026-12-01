@@ -46,6 +46,26 @@ try{
     });
     assert.deepEqual(fonts, [true, true]);
   });
+  await check('Service copy and quote links remain readable with 200% text at 320px', async () => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    const services = pages.filter(path => path !== 'index.html' && path !== 'booking.html');
+    for (const path of services) {
+      await go('/' + path);
+      await page.addStyleTag({ content: 'html { font-size: 32px !important; }' });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      const layout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        clipped: [...document.querySelectorAll('main h1, main h2, main h3, main p, main .button')]
+          .filter(element => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 2)
+          .map(element => element.textContent.trim())
+      }));
+      assert.equal(layout.overflow, false, path + ' has horizontal overflow at 200% text');
+      assert.deepEqual(layout.clipped, [], path + ' clips enlarged text');
+    }
+  });
   for(const width of [1280,390,320]){
     await page.setViewportSize({width,height:900});
     for(const path of pages){

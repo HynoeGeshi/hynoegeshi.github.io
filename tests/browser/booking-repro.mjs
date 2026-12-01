@@ -8,9 +8,43 @@ const root = resolve(import.meta.dirname, '../..');
 const artifactDir = resolve(process.env.FLICKS_QA_DIR || resolve(root, '.qa-artifacts'));
 await mkdir(artifactDir, { recursive: true });
 const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
+const legacySchedules = ['shoot-only', 'editing'];
+
+// Recreate the two supported older form shapes from current markup, without
+// requiring historical Git objects in a shallow CI checkout.
+function legacyBookingHtml(html, schedule) {
+  assert.match(html, /data-site-send="paused"/);
+  html = html.replace(' data-site-send="paused"', '');
+  const start = html.indexOf('<div class="booking-fallback"');
+  const end = html.indexOf('<div class="booking-actions"', start);
+  assert.ok(start >= 0 && end > start);
+  const fallback = html.slice(start, end);
+  assert.match(fallback, /<details>/);
+  const legacyFallback = fallback
+    .replace('<details>', '')
+    .replace('</details>', '')
+    .replace(/<summary>[^<]*<\/summary>/, '')
+    .replace(/<button[^>]*id="copyBookingText"[^>]*>[^<]*<\/button>/, '')
+    .replace(/<div[^>]*id="copyBookingStatus"[^>]*><\/div>/, '');
+  assert.doesNotMatch(legacyFallback, /<details\b|id="copyBookingText"|id="copyBookingStatus"/);
+  html = html.slice(0, start) + legacyFallback + html.slice(end);
+  assert.match(html, /id="editingSchedule"/);
+  if (schedule === 'shoot-only') {
+    html = html.replace(/<div class="field" id="editingSchedule" hidden>[\s\S]*?<\/div>/, '');
+    assert.doesNotMatch(html, /id="editingSchedule"|name="editingDeadline"/);
+  }
+  return html;
+}
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    const schedule = url.searchParams.get('schedule');
+    if (url.pathname === '/booking-legacy.html' && legacySchedules.includes(schedule)) {
+      const cached = legacyBookingHtml(await readFile(resolve(root, 'booking.html'), 'utf8'), schedule);
+      res.writeHead(200, {'Content-Type':'text/html','Cache-Control':'no-store'});
+      res.end(cached);
+      return;
+    }
     const file = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
     if (!file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     await stat(file);
@@ -250,6 +284,106 @@ try {
     assert.equal(await text.evaluate(el => document.activeElement === el), true);
     assert.equal(await text.evaluate(el => el.selectionEnd - el.selectionStart), (await text.inputValue()).length);
     assert.equal(await page.evaluate(() => testSends.length), 0);
+  });
+  await check('Deferred clipboard results stay attached to the request that was copied', async () => {
+    await start('Nightlife', 'paused');
+    await continueStep();
+    await page.locator('#details').fill('Clipboard recovery regression.');
+    await continueStep();
+    await page.locator('#name').fill('Original QA');
+    await page.locator('#email').fill('qa@example.invalid');
+    await continueStep();
+    const copy = page.locator('#copyBookingText');
+    const message = page.locator('#bookingFallbackText');
+    const status = page.locator('#copyBookingStatus');
+    const details = page.locator('#bookingFallback details');
+    await page.evaluate(() => {
+      window.testClipboardWrites = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText(value) {
+          window.testClipboardWrites.push(value);
+          return new Promise((resolve, reject) => { window.pendingCopy = { resolve, reject }; });
+        } },
+      });
+    });
+    async function settle(outcome) {
+      await page.evaluate(async result => {
+        window.pendingCopy[result]();
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }, outcome);
+    }
+    async function changeContact(name) {
+      await currentStep.locator('[data-back]').click();
+      await page.locator('#name').fill(name);
+      await continueStep();
+    }
+    async function beginCopy() {
+      await details.locator('summary').click();
+      await copy.click();
+    }
+
+    await beginCopy();
+    assert.match(await page.evaluate(() => testClipboardWrites[0]), /Name: Original QA/);
+    await changeContact('Updated QA');
+    await settle('resolve');
+    assert.equal(await status.textContent(), '');
+    assert.equal(await details.getAttribute('open'), null);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'bookingReviewTitle');
+    assert.match(await message.inputValue(), /Name: Updated QA/);
+
+    await beginCopy();
+    await settle('resolve');
+    assert.equal(await status.textContent(), 'Request copied.');
+    assert.equal(await page.evaluate(() => testClipboardWrites[1]), await message.inputValue());
+
+    await copy.click();
+    await changeContact('Newest QA');
+    await settle('reject');
+    assert.equal(await status.textContent(), '');
+    assert.equal(await details.getAttribute('open'), null);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'bookingReviewTitle');
+
+    await beginCopy();
+    await settle('reject');
+    assert.match(await status.textContent(), /^Request selected\./);
+    assert.equal(await message.evaluate(el => document.activeElement === el), true);
+    assert.equal(await message.evaluate(el => el.selectionEnd - el.selectionStart), (await message.inputValue()).length);
+    assert.equal(await page.evaluate(() => testSends.length), 0);
+  });
+  await check('Cached booking HTML retains all answers in a usable manual email draft', async () => {
+    for (const schedule of legacySchedules) {
+      await page.goto(base + '/booking-legacy.html?schedule=' + schedule + '&service=Editing%20Only');
+      await page.locator('.booking-step.active[data-booking-step="schedule"]').waitFor();
+      assert.equal(await page.locator('#bookingForm').getAttribute('data-site-send'), null);
+      assert.equal(await page.locator('#bookingFallback details').count(), 0);
+      assert.equal(await page.locator('#copyBookingText').count(), 0);
+      assert.equal(await page.locator('#editingDeadline').count(), schedule === 'editing' ? 1 : 0);
+      assert.equal(await page.locator('#location').isVisible(), schedule === 'shoot-only');
+      if (schedule === 'shoot-only') {
+        await page.locator('#dateRange').fill('December 10');
+        await page.locator('#location').fill('Chicago');
+      } else {
+        await page.locator('#editingDeadline').fill('December 12');
+      }
+      await continueStep();
+      await page.locator('#details').fill('Cached page regression.');
+      await continueStep();
+      await page.locator('#name').fill('Legacy QA');
+      await page.locator('#email').fill('qa@example.invalid');
+      await continueStep();
+      const fallback = page.locator('#bookingFallback');
+      assert.equal(await fallback.isVisible(), true, schedule);
+      assert.equal(await page.locator('#submitBooking').isVisible(), false, schedule);
+      const draft = new URL(await fallback.locator('a').getAttribute('href'));
+      assert.equal(draft.pathname, 'hynoe.flicks@gmail.com');
+      const body = draft.searchParams.get('body').replace(/\r\n/g, '\n');
+      assert.equal(body, await page.locator('#bookingFallbackText').inputValue());
+      assert.match(body, /Name: Legacy QA[\s\S]*Cached page regression\./);
+      if (schedule === 'shoot-only') assert.match(body, /Date range: December 10\nLocation: Chicago/);
+      else assert.match(body, /Delivery deadline: December 12/);
+      assert.equal(await page.evaluate(() => testSends.length), 0);
+    }
   });
   await check('Switching between editing and photography keeps timing answers separate', async () => {
     await start();
