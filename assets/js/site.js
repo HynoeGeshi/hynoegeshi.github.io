@@ -76,8 +76,8 @@ export function initSiteChrome() {
         else visibleBookingLinks.delete(entry.target);
       }
       updateScrollState();
-    });
-    document.querySelectorAll('main a.button.gold[href^="booking.html"]').forEach((link) => observer.observe(link));
+    }, { rootMargin: '-74px 0px 0px 0px' });
+    document.querySelectorAll('main a.button.gold[href^="booking.html"], #galleryQuote').forEach((link) => observer.observe(link));
   }
   updateScrollState();
   window.addEventListener('scroll', updateScrollState, { passive: true });

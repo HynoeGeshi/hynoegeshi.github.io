@@ -6,11 +6,12 @@
   <title>Hynoe Flicks | Chicago Nightlife, Portrait & Event Photographer</title>
   <meta name="description" content="Hynoe Flicks creates cinematic Chicago nightlife, portrait, music, event and brand photography, plus standalone photo editing and retouching.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#07070a">
+  <meta name="theme-color" content="#100e0d">
   <link rel="canonical" href="https://hynoeflicks.com/">
-  <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.png" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" as="image" imagesrcset="assets/img/portfolio/card/p1.webp 1280w, assets/img/portfolio/large/p1.webp 2200w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="assets/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/playfair-display-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Hynoe Flicks">
   <meta property="og:title" content="Hynoe Flicks | Chicago Photography After Dark">
@@ -21,7 +22,7 @@
   <meta name="twitter:title" content="Hynoe Flicks | Chicago Photography After Dark">
   <meta name="twitter:description" content="Cinematic nightlife, portraits, music, events, brands and editing in Chicago.">
   <meta name="twitter:image" content="https://hynoeflicks.com/assets/img/portfolio/large/p1.jpg">
-  <link rel="stylesheet" href="assets/css/site.css?v=mobile-navigation">
+  <link rel="stylesheet" href="assets/css/site.css?v=afterlight-1">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -29,7 +30,7 @@
     "@id":"https://hynoeflicks.com/#studio",
     "name":"Hynoe Flicks",
     "url":"https://hynoeflicks.com/",
-    "logo":"https://hynoeflicks.com/assets/img/brand/hynoe-flicks-logo.png",
+    "logo":"https://hynoeflicks.com/assets/img/brand/icon-512.png",
     "image":"https://hynoeflicks.com/assets/img/portfolio/large/p1.jpg",
     "email":"hynoe.flicks@gmail.com",
     "areaServed":{"@type":"City","name":"Chicago"},
@@ -43,48 +44,47 @@
 
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="/" aria-label="Hynoe Flicks home"><img src="assets/img/brand/hynoe-flicks-logo.webp" alt="Hynoe Flicks" width="270" height="90"></a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#portfolio">Portfolio</a>
-        <a href="#services">Services</a>
-        <a href="#about">About</a>
-        <a class="button gold" href="booking.html">Request a Quote</a>
-      </nav>
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
+      <a class="brand" href="/" aria-label="Hynoe Flicks home"><img src="assets/img/brand/hynoe-flicks-logo.svg" alt="Hynoe Flicks" width="830" height="176"></a>
+      <nav class="nav-links" aria-label="Primary navigation"><a href="#portfolio">Portfolio</a><a href="#services">Services</a><a href="#about">About</a><a href="#faq">FAQ</a><a class="insta" href="https://www.instagram.com/hynoe.flicks/" rel="me external" aria-label="Hynoe Flicks on Instagram"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.5" cy="6.6" r=".55"/></svg></a><a class="button gold" href="booking.html">Request a Quote</a></nav>
+      <a class="mobile-book" id="mobileBook" href="booking.html" aria-label="Request a Quote">Quote</a><button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
     </div>
-    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-      <a href="#portfolio">Portfolio</a>
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a href="booking.html">Request a Quote</a>
-    </nav>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"><a href="#portfolio">Portfolio</a><a href="#services">Services</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="photo-editing-retouching.html">Editing</a><a href="booking.html">Request a Quote</a></nav>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media" aria-hidden="true">
-        <picture>
-          <source type="image/webp" srcset="assets/img/portfolio/card/p1.webp 1280w, assets/img/portfolio/large/p1.webp 2200w" sizes="100vw">
-          <img src="assets/img/portfolio/large/p1.jpg" alt="" width="2200" height="1467" decoding="async" fetchpriority="high">
-        </picture>
+    <section class="hero" aria-labelledby="hero-title" data-frame="p3">
+      <div class="hero-media">
+        <img src="assets/img/portfolio/card/p3.webp" srcset="assets/img/portfolio/thumb/p3.webp 640w, assets/img/portfolio/card/p3.webp 1280w, assets/img/portfolio/large/p3.webp 2200w" sizes="(max-width: 760px) 100vw, 59vw" alt="A man in sunglasses and a leather jacket leans into a shaft of amber light" width="1280" height="1920" fetchpriority="high">
       </div>
       <div class="container hero-content">
         <span class="eyebrow">Chicago photography</span>
-        <h1 class="display" id="hero-title">Make the night look how it felt.</h1>
+        <h1 class="display" id="hero-title">Make the night<br> look <em>how it felt.</em></h1>
         <p class="lead">Nightlife, live music and cinematic portraits.</p>
         <div class="button-row hero-actions">
           <a class="button gold" href="booking.html" data-track-service="General">Request a Quote</a>
-          <a class="button ghost" href="#portfolio">View Portfolio</a>
+          <a class="text-link" href="#portfolio">View Portfolio <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         </div>
+      </div>
+      <div class="container frames" role="group" aria-label="Featured photography" hidden>
+        <div class="frames-strip">
+          <button type="button" data-frame-id="p3" data-description="A man in sunglasses and a leather jacket leans into a shaft of amber light" data-title="Portraits" aria-pressed="true" aria-label="Show Amber hour"><img src="assets/img/portfolio/thumb/p3.webp" width="64" height="48" alt="" fetchpriority="low"></button>
+          <button type="button" data-frame-id="p5" data-description="A performer leans forward with a microphone under purple club lights" data-title="Nightlife" aria-pressed="false" aria-label="Show On the mic"><img src="assets/img/portfolio/thumb/p5.webp" width="64" height="48" alt="" fetchpriority="low"></button>
+          <button type="button" data-frame-id="p2" data-description="A musician in glasses plays beneath blue and violet stage lights" data-title="Live music" aria-pressed="false" aria-label="Show Under the stage lights"><img src="assets/img/portfolio/thumb/p2.webp" width="64" height="48" alt="" fetchpriority="low"></button>
+          <button type="button" data-frame-id="p1" data-description="The Chicago skyline reflected in dark water at night" data-title="Chicago" aria-pressed="false" aria-label="Show Lakefront lights"><img src="assets/img/portfolio/thumb/p1.webp" width="64" height="48" alt="" fetchpriority="low"></button>
+        </div>
+        <div class="frame-caption" aria-live="polite" aria-atomic="true"><span id="frameNumber">01</span> / 04 <span id="frameName">Portraits</span></div>
+        <div class="frame-arrows">
+          <button type="button" aria-label="Previous featured photo" data-step="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" aria-label="Next featured photo" data-step="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <span class="sr-only" role="status" id="frameStatus"></span>
       </div>
     </section>
 
     <div class="portfolio-fragments" aria-hidden="true"><span id="portfolio-nightlife"></span><span id="portfolio-portraits"></span><span id="portfolio-music"></span><span id="portfolio-brand"></span></div>
     <section class="section compact" id="portfolio" data-gallery>
       <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">Portfolio</h2>
-        </div>
+        <h2 class="section-title">Portfolio</h2>
         <div data-gallery-controls hidden>
           <div class="portfolio-toolbar" role="group" aria-label="Filter portfolio">
             <button class="filter-chip" type="button" data-gallery-filter="all" data-gallery-fragment="portfolio" aria-pressed="true">All</button>
@@ -94,38 +94,39 @@
             <button class="filter-chip" type="button" data-gallery-filter="Brand / Lifestyle" data-gallery-fragment="portfolio-brand" aria-pressed="false">Brand / Lifestyle</button>
           </div>
         </div>
+        <a id="galleryQuote" class="text-link" href="booking.html">Request a Quote</a>
         <div class="gallery-grid" data-gallery-grid aria-live="polite">
-          <a class="gallery-item" href="assets/img/portfolio/large/p1.webp" aria-label="Open City energy after dark Nightlife">
-            <img src="assets/img/portfolio/card/p1.webp" srcset="assets/img/portfolio/thumb/p1.webp 640w, assets/img/portfolio/card/p1.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Chicago nightlife photograph with city lights and after-dark atmosphere" width="1280" height="853" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>City energy after dark</span> <b>Nightlife</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p1.webp" aria-label="Open Lakefront lights Nightlife">
+            <img src="assets/img/portfolio/card/p1.webp" srcset="assets/img/portfolio/thumb/p1.webp 640w, assets/img/portfolio/card/p1.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="The Chicago skyline reflected in dark water at night" width="1280" height="853" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>Lakefront lights</span> <b>Nightlife</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p2.webp" aria-label="Open Live music presence Music / Artists">
-            <img src="assets/img/portfolio/card/p2.webp" srcset="assets/img/portfolio/thumb/p2.webp 640w, assets/img/portfolio/card/p2.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Live music performance photographed by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Live music presence</span> <b>Music / Artists</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p2.webp" aria-label="Open Under the stage lights Music / Artists">
+            <img src="assets/img/portfolio/card/p2.webp" srcset="assets/img/portfolio/thumb/p2.webp 640w, assets/img/portfolio/card/p2.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A musician in glasses plays beneath blue and violet stage lights" width="1280" height="1920" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>Under the stage lights</span> <b>Music / Artists</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p3.webp" aria-label="Open Warm portrait mood Portraits">
-            <img src="assets/img/portfolio/card/p3.webp" srcset="assets/img/portfolio/thumb/p3.webp 640w, assets/img/portfolio/card/p3.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Warm low-light portrait photographed by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Warm portrait mood</span> <b>Portraits</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p3.webp" aria-label="Open Amber hour Portraits">
+            <img src="assets/img/portfolio/card/p3.webp" srcset="assets/img/portfolio/thumb/p3.webp 640w, assets/img/portfolio/card/p3.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A man in sunglasses and a leather jacket leans into a shaft of amber light" width="1280" height="1920" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>Amber hour</span> <b>Portraits</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p4.webp" aria-label="Open Clean brand frame Brand / Lifestyle">
-            <img src="assets/img/portfolio/card/p4.webp" srcset="assets/img/portfolio/thumb/p4.webp 640w, assets/img/portfolio/card/p4.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Clean lifestyle and brand photograph by Hynoe Flicks" width="1280" height="853" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Clean brand frame</span> <b>Brand / Lifestyle</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p4.webp" aria-label="Open In good company Brand / Lifestyle">
+            <img src="assets/img/portfolio/card/p4.webp" srcset="assets/img/portfolio/thumb/p4.webp 640w, assets/img/portfolio/card/p4.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A woman in a yellow dress stands beside a display of boxed products" width="1280" height="853" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>In good company</span> <b>Brand / Lifestyle</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p5.webp" aria-label="Open Stage moment Music / Artists">
-            <img src="assets/img/portfolio/card/p5.webp" srcset="assets/img/portfolio/thumb/p5.webp 640w, assets/img/portfolio/card/p5.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Performer on stage photographed in low light by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Stage moment</span> <b>Music / Artists</b></span>
+          <a class="gallery-item" data-also-category="Nightlife" href="assets/img/portfolio/large/p5.webp" aria-label="Open On the mic Music / Artists">
+            <img src="assets/img/portfolio/card/p5.webp" srcset="assets/img/portfolio/thumb/p5.webp 640w, assets/img/portfolio/card/p5.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A performer leans forward with a microphone under purple club lights" width="1280" height="1920" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>On the mic</span> <b>Music / Artists</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p6.webp" aria-label="Open Editorial portrait Portraits">
-            <img src="assets/img/portfolio/card/p6.webp" srcset="assets/img/portfolio/thumb/p6.webp 640w, assets/img/portfolio/card/p6.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Editorial portrait with cinematic lighting by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Editorial portrait</span> <b>Portraits</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p6.webp" aria-label="Open Window light Portraits">
+            <img src="assets/img/portfolio/card/p6.webp" srcset="assets/img/portfolio/thumb/p6.webp 640w, assets/img/portfolio/card/p6.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Window light with cinematic lighting by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>Window light</span> <b>Portraits</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p7.webp" aria-label="Open Close detail Portraits">
-            <img src="assets/img/portfolio/card/p7.webp" srcset="assets/img/portfolio/thumb/p7.webp 640w, assets/img/portfolio/card/p7.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Close portrait detail photographed by Hynoe Flicks" width="1280" height="1920" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Close detail</span> <b>Portraits</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p7.webp" aria-label="Open In close Portraits">
+            <img src="assets/img/portfolio/card/p7.webp" srcset="assets/img/portfolio/thumb/p7.webp 640w, assets/img/portfolio/card/p7.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A close portrait of a man in a gray knit cap lit with a teal rim light" width="1280" height="1920" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>In close</span> <b>Portraits</b></span>
           </a>
-          <a class="gallery-item" href="assets/img/portfolio/large/p8.webp" aria-label="Open Motion and lifestyle Brand / Lifestyle">
-            <img src="assets/img/portfolio/card/p8.webp" srcset="assets/img/portfolio/thumb/p8.webp 640w, assets/img/portfolio/card/p8.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="Lifestyle action photograph with motion by Hynoe Flicks" width="1280" height="853" loading="lazy" decoding="async">
-            <span class="gallery-meta"><span>Motion and lifestyle</span> <b>Brand / Lifestyle</b></span>
+          <a class="gallery-item" href="assets/img/portfolio/large/p8.webp" aria-label="Open Concrete lines Brand / Lifestyle">
+            <img src="assets/img/portfolio/card/p8.webp" srcset="assets/img/portfolio/thumb/p8.webp 640w, assets/img/portfolio/card/p8.webp 1280w" sizes="auto, (max-width: 700px) calc((100vw - 32px) / 2), min(58vw, 716px)" alt="A skater in an orange shirt rides a concrete ledge between rows of columns" width="1280" height="853" loading="lazy" decoding="async">
+            <span class="gallery-meta"><span>Concrete lines</span> <b>Brand / Lifestyle</b></span>
           </a>
         </div>
       </div>
@@ -135,36 +136,36 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-title">Services</h2>
-          <p class="lead">Quotes are based on the scope of your project.</p>
+          <p class="lead">Choose a service to see examples, what to expect and how to request a quote.</p>
         </div>
         <div class="service-grid">
           <a class="service-card" href="nightlife-photographer-chicago.html" data-track-service="Nightlife">
-            <img src="assets/img/portfolio/card/p1.webp" srcset="assets/img/portfolio/thumb/p1.webp 640w, assets/img/portfolio/card/p1.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="853">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 15.4A9 9 0 0 1 8.6 4a8.8 8.8 0 1 0 11.4 11.4ZM17 2v7m-3.5-3.5h7"/></svg>
             <div class="service-content"><h3>Nightlife</h3><p>Clubs, venues and city scenes after dark.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
           <a class="service-card" href="portrait-photographer-chicago.html" data-track-service="Portraits">
-            <img src="assets/img/portfolio/card/p3.webp" srcset="assets/img/portfolio/thumb/p3.webp 640w, assets/img/portfolio/card/p3.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="1920">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 8V3h5m4 0h5v5M5 16v5h5m4 0h5v-5M15 10a3 3 0 1 1-6 0a3 3 0 0 1 6 0ZM7.5 17a5 4 0 0 1 9 0"/></svg>
             <div class="service-content"><h3>Portraits</h3><p>Individual, editorial and lifestyle sessions.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
           <a class="service-card" href="music-photographer-chicago.html" data-track-service="Music / Artist Content">
-            <img src="assets/img/portfolio/card/p2.webp" srcset="assets/img/portfolio/thumb/p2.webp 640w, assets/img/portfolio/card/p2.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="1920">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2M9 17a3.5 2.8 0 1 1-7 0a3.5 2.8 0 0 1 7 0ZM20 15a3.5 2.8 0 1 1-7 0a3.5 2.8 0 0 1 7 0Z"/></svg>
             <div class="service-content"><h3>Music + Artists</h3><p>Live performances and artist promo photos.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
           <a class="service-card" href="event-photographer-chicago.html" data-track-service="Events">
-            <img src="assets/img/portfolio/card/p5.webp" srcset="assets/img/portfolio/thumb/p5.webp 640w, assets/img/portfolio/card/p5.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="1920">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v16H4ZM8 2v6m8-6v6M4 11h16m-12 5h4"/></svg>
             <div class="service-content"><h3>Events</h3><p>People and details at parties, launches and gatherings.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
           <a class="service-card" href="brand-photographer-chicago.html" data-track-service="Brand + Lifestyle">
-            <img src="assets/img/portfolio/card/p4.webp" srcset="assets/img/portfolio/thumb/p4.webp 640w, assets/img/portfolio/card/p4.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="853">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
             <div class="service-content"><h3>Brand + Lifestyle</h3><p>Images for campaigns, websites and social media.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
           <a class="service-card" id="editing" href="photo-editing-retouching.html" data-track-service="Editing Only">
-            <img src="assets/img/portfolio/card/p6.webp" srcset="assets/img/portfolio/thumb/p6.webp 640w, assets/img/portfolio/card/p6.webp 1280w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc((100vw - 50px) / 2), min(404px, calc((100vw - 64px) / 3))" alt="" loading="lazy" decoding="async" width="1280" height="1920">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4h4v4H7ZM13 10h4v4h-4ZM8 16h4v4H8Z"/></svg>
             <div class="service-content"><h3>Editing Only</h3><p>Color and retouching for photos you already have.</p></div>
             <span class="service-arrow" aria-hidden="true">→</span>
           </a>
@@ -175,10 +176,10 @@
     <section class="section compact" id="about">
       <div class="container split">
         <div class="editorial-card">
-          <h2 class="section-title">About Hynoe Flicks</h2>
-          <p class="lead">I work with the light and movement already in the room and give you simple direction when you need it. I edit the final photos so the set feels consistent.</p>
+          <h2 class="section-title">Behind the <em>lens.</em></h2>
+          <p class="lead">I’m the photographer behind Hynoe Flicks in Chicago. I watch for the way light moves across a room, from the wash of blue on stage to a strip of sun through a window.</p><p class="lead">For portraits, I’ll guide you on where to stand and what to do with your hands. At shows, I follow the room and let the moments happen.</p><a class="text-link" href="https://www.instagram.com/hynoe.flicks/" rel="me external">More work on Instagram</a>
         </div>
-        <div class="photo-card"><img src="assets/img/portfolio/card/p6.webp" srcset="assets/img/portfolio/thumb/p6.webp 640w, assets/img/portfolio/card/p6.webp 1280w, assets/img/portfolio/large/p6.webp 2200w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc(100vw - 36px), min(581px, calc((100vw - 54px) * 0.475))" alt="Editorial portrait from the Hynoe Flicks portfolio" loading="lazy" decoding="async" width="1280" height="1920"></div>
+        <div class="photo-card"><img src="assets/img/portfolio/card/p6.webp" srcset="assets/img/portfolio/thumb/p6.webp 640w, assets/img/portfolio/card/p6.webp 1280w, assets/img/portfolio/large/p6.webp 2200w" sizes="auto, (max-width: 700px) calc(100vw - 24px), (max-width: 980px) calc(100vw - 36px), min(581px, calc((100vw - 54px) * 0.475))" alt="A woman in a white jacket poses by a window, with flowers in the foreground" loading="lazy" decoding="async" width="1280" height="1920"></div>
       </div>
     </section>
 
@@ -186,6 +187,9 @@
       <div class="container">
         <div class="section-head"><h2 class="section-title">Before you book</h2></div>
         <div class="faq">
+          <details><summary>What goes into a quote?</summary><p>For a shoot, tell me the location, hours of coverage and how you’ll use the photos. For editing, the number of images and the changes you want matter most.</p></details>
+          <details><summary>Can you edit photos I already have?</summary><p>Yes. Choose <a href="booking.html?service=Editing%20Only">Editing Only</a> and share the image count, your deadline and a reference for the look you want.</p></details>
+          <details><summary>How do I send my request?</summary><p>Review your details on the quote form, then send the draft from your email app. You can also copy the request and email it to <a href="mailto:hynoe.flicks@gmail.com">hynoe.flicks@gmail.com</a>.</p></details>
           <details><summary>When is my shoot confirmed?</summary><p>Once we agree on the date, scope and booking requirements.</p></details>
           <details><summary>Can I ask for a quote before I have a date?</summary><p>Yes. Share what you know and leave the date or venue blank while you’re planning.</p></details>
         </div>
@@ -194,8 +198,8 @@
 
     <section class="section compact">
       <div class="container cta-band">
-        <h2 class="section-title" id="process-title">Let’s plan your shoot</h2>
-        <p>Tell me what you have in mind. I’ll follow up to confirm the scope, timing and quote.</p>
+        <h2 class="section-title" id="process-title">Let’s plan <em>your shoot.</em></h2>
+        <p>Start with a date, a venue or just an idea. I’ll follow up with availability and a custom quote.</p>
         <div class="button-row"><a class="button gold" href="booking.html">Request a Quote</a><a class="button ghost" href="mailto:hynoe.flicks@gmail.com">Email Hynoe Flicks</a></div>
       </div>
     </section>
@@ -204,14 +208,13 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid home-footer">
-        <div class="footer-brand"><a class="brand" href="/" aria-label="Hynoe Flicks home"><img src="assets/img/brand/hynoe-flicks-logo.webp" alt="Hynoe Flicks" width="270" height="90"></a></div>
+        <div class="footer-brand"><a class="brand" href="/" aria-label="Hynoe Flicks home"><img src="assets/img/brand/hynoe-flicks-logo.svg" alt="Hynoe Flicks" width="830" height="176"></a></div>
         <div class="footer-col"><h3>Contact</h3><a href="mailto:hynoe.flicks@gmail.com">hynoe.flicks@gmail.com</a><a href="https://www.instagram.com/hynoe.flicks/" rel="me external">@hynoe.flicks</a></div>
       </div>
       <div class="footer-bottom"><span>© <span id="year"></span> Hynoe Flicks</span><span>Chicago, Illinois</span></div>
     </div>
   </footer>
 
-  <a class="mobile-book" id="mobileBook" href="booking.html">Request a Quote</a>
 
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Portfolio image viewer">
     <div class="lightbox-inner">
@@ -223,8 +226,8 @@
     </div>
   </div>
 
-  <script type="module" src="assets/js/site.js?v=mobile-navigation"></script>
-  <script type="module" src="assets/js/gallery.js?v=static-portfolio"></script>
-  <script type="module" src="assets/js/before-after.js"></script>
+  <script type="module" src="assets/js/site.js?v=afterlight-1"></script>
+  <script type="module" src="assets/js/gallery.js?v=afterlight-1"></script>
+  <script type="module" src="assets/js/featured.js?v=afterlight-1"></script>
 </body>
 </html>

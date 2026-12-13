@@ -122,21 +122,129 @@ try{
   await check('Every internal link and fragment resolves; contact URLs are valid',async()=>{for(const href of links){const url=new URL(href);if(url.origin===new URL(base).origin){const r=await context.request.get(url.origin+url.pathname+url.search);assert.equal(r.status(),200,href);if(url.hash){const html=await r.text();assert.ok(await page.evaluate(({html,id})=>new DOMParser().parseFromString(html,'text/html').getElementById(id)!==null,{html,id:decodeURIComponent(url.hash.slice(1))}),href);}}else if(url.protocol==='mailto:'){assert.equal(url.pathname,'hynoe.flicks@gmail.com');}else{assert.equal(url.protocol,'https:');assert.equal(url.hostname,'www.instagram.com');assert.equal(url.pathname,'/hynoe.flicks/');}}});
   await check('All gallery filters, images, arrows, keyboard, focus and backdrop',async()=>{
     await page.setViewportSize({width:1280,height:900});await go('/');await page.waitForSelector('.gallery-item');
-    for(const [label,count] of [['All',8],['Nightlife',1],['Portraits',3],['Music / Artists',2],['Brand / Lifestyle',2]]){
+    for(const [label,count] of [['All',8],['Nightlife',2],['Portraits',3],['Music / Artists',2],['Brand / Lifestyle',2]]){
       await page.getByRole('button',{name:label,exact:true}).click();assert.equal(await page.locator('.gallery-item').count(),count);
+      if (label !== 'All') {
+        const categories = await page.locator('.gallery-item .gallery-meta b').allTextContents();
+        assert.deepEqual(categories, Array(count).fill(label));
+      }
       for(let n=0;n<count;n++){await page.locator('.gallery-item').nth(n).click();assert.equal(await page.locator('#lightbox').getAttribute('aria-hidden'),'false');assert.ok(await page.locator('#lightboxImage').evaluate(async x=>{await x.decode();return x.naturalWidth>0;}));await page.locator('#lightboxNext').click();await page.locator('#lightboxPrev').click();await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowLeft');await page.locator('#lightboxClose').focus();await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'lightboxNext');await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'lightboxClose');await page.keyboard.press('Escape');assert.equal(await page.locator('#lightbox').getAttribute('aria-hidden'),'true');assert.equal(await page.locator('.gallery-item').nth(n).evaluate(x=>x===document.activeElement),true);}
     }
     await page.locator('.gallery-item').first().click();await page.locator('#lightbox').click({position:{x:2,y:2}});assert.equal(await page.locator('#lightbox').getAttribute('aria-hidden'),'true');
   });
+  await check('Portfolio links survive refresh and open the correct quote request', async () => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const [fragment, service, label] of [
+      ['portfolio-nightlife', 'Nightlife', 'Book nightlife coverage'],
+      ['portfolio-portraits', 'Portraits', 'Book a portrait session'],
+      ['portfolio-music', 'Music / Artist Content', 'Book a music shoot'],
+      ['portfolio-brand', 'Brand + Lifestyle', 'Book a brand shoot'],
+      ['portfolio', null, 'Request a Quote']
+    ]) {
+      await go('/?source=qa');
+      const filter = page.locator(`[data-gallery-fragment="${fragment}"]`);
+      await filter.evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const position = await page.evaluate(() => [scrollY, history.length]);
+      await filter.click();
+      assert.deepEqual(await page.evaluate(() => [scrollY, history.length]), position);
+      assert.equal(new URL(page.url()).hash, '#' + fragment);
+      assert.equal(new URL(page.url()).search, '?source=qa');
+      const quote = page.locator('#galleryQuote');
+      assert.equal(await quote.textContent(), label);
+      const photos = () => page.locator('.gallery-item').evaluateAll(items => items.map(item => item.href));
+      const filtered = await photos();
+      await page.reload();
+      await page.locator('[data-gallery-controls]').waitFor();
+      assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+      assert.deepEqual(await photos(), filtered);
+      assert.equal(await quote.textContent(), label);
+      await quote.click();
+      assert.equal(new URL(page.url()).pathname, '/booking.html');
+      assert.equal(new URL(page.url()).searchParams.get('service'), service);
+      await page.locator('#bookingPanel').waitFor();
+      assert.equal(await page.locator('.booking-step.active').getAttribute('data-booking-step'), service ? 'schedule' : 'service');
+      if (service) assert.equal(await page.locator('input[name="service"]:checked').inputValue(), service);
+    }
+  });
+  await check('Mobile portfolio distinguishes swipes from vertical drags and pinches', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await go('/');
+    await page.evaluate(() => { location.hash = 'portfolio-nightlife'; });
+    await page.locator('[data-gallery-filter="Nightlife"][aria-pressed="true"]').waitFor();
+    const skyline = page.locator('.gallery-item[href$="/p1.webp"]');
+    await skyline.click();
+    const photo = () => page.locator('#lightboxImage').getAttribute('src');
+    const gesture = (x, y, pinch = false) => page.locator('#lightboxImage').evaluate((target, {x, y, pinch}) => {
+      const point = (clientX, clientY, identifier = 1) => new Touch({ identifier, target, clientX, clientY });
+      const start = [point(230, 300)];
+      if (pinch) start.push(point(320, 400, 2));
+      target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: start }));
+      target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [point(x, y)] }));
+    }, { x, y, pinch });
+    const first = await photo();
+    await gesture(170, 500);
+    assert.equal(await photo(), first);
+    await gesture(80, 305, true);
+    assert.equal(await photo(), first);
+    await gesture(80, 305);
+    assert.match(await photo(), /\/p5\.webp$/);
+    assert.match(await page.locator('#lightboxCaption').textContent(), /^Nightlife/);
+    await gesture(300, 310);
+    assert.equal(await photo(), first);
+    await page.keyboard.press('Escape');
+    assert.equal(await skyline.evaluate(link => document.activeElement === link), true);
+  });
+  await check('Featured photos work by button and keyboard on desktop and phone, including offline recovery', async () => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await go('/');
+      const selected = id => page.locator('.hero[data-frame="' + id + '"] button[data-frame-id="' + id + '"][aria-pressed="true"]').waitFor();
+      const frame = page.locator('.hero-media img');
+      await selected('p3');
+      await page.locator('.frames [data-step="-1"]').click();
+      await selected('p1');
+      await page.keyboard.press('ArrowRight');
+      await selected('p3');
+      await page.locator('.frames [data-step="1"]').click();
+      await selected('p5');
+      await page.locator('[data-frame-id="p2"]').click();
+      await selected('p2');
+      assert.match(await frame.getAttribute('alt'), /stage lights/);
+      await page.keyboard.press('ArrowLeft');
+      await selected('p5');
+      assert.equal(await page.locator('[data-frame-id="p5"]').evaluate(button => document.activeElement === button), true);
+    }
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await go('/');
+    await page.locator('.frames').waitFor();
+    await page.route('**/p2.webp', route => route.abort());
+    try {
+      await page.locator('[data-frame-id="p2"]').click();
+      await page.waitForFunction(() => document.getElementById('frameStatus').textContent.includes('unavailable'));
+      assert.equal(await page.locator('.hero').getAttribute('data-frame'), 'p3');
+    } finally {
+      await page.unroute('**/p2.webp');
+    }
+    await page.locator('[data-frame-id="p2"]').click();
+    await page.locator('.hero[data-frame="p2"]').waitFor();
+    assert.equal(await page.locator('#frameStatus').textContent(), '');
+  });
   const serviceRoutes={'nightlife-photographer-chicago.html':'Nightlife','portrait-photographer-chicago.html':'Portraits','event-photographer-chicago.html':'Events','music-photographer-chicago.html':'Music / Artist Content','brand-photographer-chicago.html':'Brand + Lifestyle','photo-editing-retouching.html':'Editing Only'};
   for (const [path, service] of Object.entries(serviceRoutes)) {
-    await check(path + ' booking CTA opens the schedule for ' + service, async () => {
-      await go('/' + path);
-      await page.locator('a[href*="booking.html?service="]').first().click();
-      await page.locator('.booking-step.active[data-booking-step="schedule"]').waitFor();
-      assert.equal(await page.locator('input[name="service"]:checked').inputValue(), service);
-      assert.equal(await page.evaluate(() => qaSends.length), 0);
-    });
+    for (const width of [1280, 390]) {
+      await check(path + ' at ' + width + 'px displays a photo and opens the schedule for ' + service, async () => {
+        await page.setViewportSize({ width, height: 844 });
+        await go('/' + path);
+        const hero = page.locator('.service-hero');
+        assert.equal(await hero.evaluate(el => getComputedStyle(el).isolation), 'isolate');
+        await hero.locator('img').evaluate(el => el.decode());
+        const quote = width === 1280 ? '.nav-links' : '.service-hero';
+        await page.locator(quote + ' a[href*="booking.html?service="]').click();
+        await page.locator('.booking-step.active[data-booking-step="schedule"]').waitFor();
+        assert.equal(await page.locator('input[name="service"]:checked').inputValue(), service);
+        assert.equal(await page.evaluate(() => qaSends.length), 0);
+      });
+    }
   }
   await check('Every mobile homepage menu link navigates and unlocks scrolling',async()=>{await page.setViewportSize({width:390,height:844});await go('/');const hrefs=await page.locator('#mobileNav a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));for(const href of hrefs){await go('/');await page.locator('#navToggle').click();await page.locator('#mobileNav a').evaluateAll((a,h)=>a.find(x=>x.getAttribute('href')===h).click(),href);await page.waitForTimeout(100);assert.equal(await page.locator('#navToggle').getAttribute('aria-expanded'),'false');assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');assert.equal(new URL(page.url()).pathname,new URL(href,base).pathname);}});
   await check('Mobile quote shortcut is hidden when a regular quote button is in view', async () => {
@@ -146,6 +254,16 @@ try{
     await shortcut.waitFor({ state: 'hidden' });
     await page.locator('#services').evaluate(section => section.scrollIntoView({ behavior: 'instant' }));
     await shortcut.waitFor({ state: 'visible' });
+    const inHeader = await shortcut.evaluate(link => {
+      const box = link.getBoundingClientRect();
+      const header = document.querySelector('.site-header').getBoundingClientRect();
+      return box.bottom <= header.bottom && box.left >= document.querySelector('.brand').getBoundingClientRect().right &&
+        box.right <= document.querySelector('#navToggle').getBoundingClientRect().left;
+    });
+    assert.equal(inHeader, true, 'Quote shortcut should clear the text and fit the navigation');
+    await shortcut.click();
+    await page.waitForURL('**/booking.html');
+    await go('/');
     await page.locator('.cta-band a.button.gold').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await shortcut.waitFor({ state: 'hidden' });
   });

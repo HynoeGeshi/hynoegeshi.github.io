@@ -1,6 +1,13 @@
 import { nextIndex, normalizeCategory, previousIndex } from './gallery-utils.mjs';
 import { trackEvent } from './analytics.js';
 
+const bookingOptions = new Map([
+  ['nightlife', { service: 'Nightlife', label: 'Book nightlife coverage' }],
+  ['portraits', { service: 'Portraits', label: 'Book a portrait session' }],
+  ['music-artists', { service: 'Music / Artist Content', label: 'Book a music shoot' }],
+  ['brand-lifestyle', { service: 'Brand + Lifestyle', label: 'Book a brand shoot' }]
+]);
+
 export function initGallery(root) {
   const grid = root?.querySelector('[data-gallery-grid]');
   if (!grid) return;
@@ -8,11 +15,14 @@ export function initGallery(root) {
     link,
     image: link.querySelector('img'),
     category: link.querySelector('.gallery-meta b').textContent,
+    alsoCategory: link.dataset.alsoCategory,
+    label: link.getAttribute('aria-label'),
     caption: link.querySelector('.gallery-meta span').textContent,
   }));
   if (!items.length) return;
   const controls = root.querySelector('[data-gallery-controls]');
   const filters = [...root.querySelectorAll('[data-gallery-filter]')];
+  const quote = root.querySelector('#galleryQuote');
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightboxImage');
   const lbCaption = document.getElementById('lightboxCaption');
@@ -23,7 +33,10 @@ export function initGallery(root) {
   let visibleItems = items;
   let activeIndex = 0;
   let lastFocus = null;
-  let touchStartX = 0;
+  let touchStart = null;
+
+  const displayCategory = (item) => item.alsoCategory && normalizeCategory(item.alsoCategory) === activeCategory
+    ? item.alsoCategory : item.category;
 
   const selectCategory = (filter) => {
     const category = normalizeCategory(filter?.dataset.galleryFilter);
@@ -31,10 +44,22 @@ export function initGallery(root) {
       activeCategory = category;
       visibleItems = category === 'all'
         ? items
-        : items.filter((item) => normalizeCategory(item.category) === category);
+        : items.filter((item) => normalizeCategory(item.category) === category ||
+            normalizeCategory(item.alsoCategory) === category);
+      for (const item of visibleItems) {
+        if (!item.alsoCategory) continue;
+        const label = displayCategory(item);
+        item.link.querySelector('.gallery-meta b').textContent = label;
+        if (item.label) item.link.setAttribute('aria-label', item.label.replace(item.category, label));
+      }
       grid.replaceChildren(...visibleItems.map((item) => item.link));
     }
     filters.forEach((button) => button.setAttribute('aria-pressed', String(button === filter)));
+    if (quote) {
+      const option = bookingOptions.get(category);
+      quote.href = option ? `booking.html?service=${encodeURIComponent(option.service)}` : 'booking.html';
+      quote.textContent = option?.label || 'Request a Quote';
+    }
     trackEvent('portfolio_view', { category: activeCategory, count: visibleItems.length });
   };
 
@@ -43,7 +68,7 @@ export function initGallery(root) {
     if (!item || !lbImg) return;
     lbImg.src = item.link.href;
     lbImg.alt = item.image.alt;
-    if (lbCaption) lbCaption.textContent = `${item.category} — ${item.caption}`;
+    if (lbCaption) lbCaption.textContent = `${displayCategory(item)} — ${item.caption}`;
   };
 
   const openLightbox = (index, trigger) => {
@@ -74,6 +99,11 @@ export function initGallery(root) {
   filters.forEach((filter) => {
     filter.addEventListener('click', () => {
       selectCategory(filter);
+      // Keep the selection shareable without forcing an anchor scroll or filling Back history.
+      const fragment = filter.dataset.galleryFragment;
+      if (fragment && window.location.hash !== '#' + fragment) {
+        history.replaceState(history.state, '', '#' + fragment);
+      }
       trackEvent('portfolio_category_click', { category: activeCategory });
     });
   });
@@ -93,10 +123,18 @@ export function initGallery(root) {
   prev?.addEventListener('click', () => step(-1));
   next?.addEventListener('click', () => step(1));
   lightbox?.addEventListener('click', (event) => { if (event.target === lightbox) closeLightbox(); });
-  lightbox?.addEventListener('touchstart', (event) => { touchStartX = event.touches[0]?.clientX || 0; }, { passive: true });
+  lightbox?.addEventListener('touchstart', (event) => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  lightbox?.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
   lightbox?.addEventListener('touchend', (event) => {
-    const dx = (event.changedTouches[0]?.clientX || 0) - touchStartX;
-    if (Math.abs(dx) > 42) step(dx < 0 ? 1 : -1);
+    const start = touchStart;
+    touchStart = null;
+    const end = event.changedTouches[0];
+    if (!start || !end || end.identifier !== start.identifier || event.touches.length) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) step(dx < 0 ? 1 : -1);
   }, { passive: true });
   document.addEventListener('keydown', (event) => {
     if (!lightbox || lightbox.getAttribute('aria-hidden') !== 'false') return;

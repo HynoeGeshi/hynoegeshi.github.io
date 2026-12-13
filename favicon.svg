@@ -1,6 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2c6"/><stop offset=".48" stop-color="#e8bd63"/><stop offset="1" stop-color="#9b6518"/></linearGradient></defs>
-  <rect width="256" height="256" rx="58" fill="#0a090e"/>
-  <ellipse cx="128" cy="128" rx="91" ry="68" fill="none" stroke="url(#g)" stroke-width="8"/>
-  <path d="M75 82v92M75 126h53M128 82v92M151 82h43M151 82v92M151 127h35" fill="none" stroke="url(#g)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Hynoe Flicks">
+<path fill="#100E0D" d="M0 0H320V320H0Z"/><g fill="#EBC17D" transform="translate(-100 -16) scale(2)"><path d="M65 144V30H76L180 123V30H193V146H183L78 53V144Z"/><path d="M130.95 71.95L145 34L124 34L115.62 56.62ZM84 142L105 142L121.76 96.76L106.43 81.43ZM155.76 96.76L179 34L158 34L140.43 81.43ZM118 142L139 142L146.57 121.57L131.24 106.24Z"/></g>
 </svg>

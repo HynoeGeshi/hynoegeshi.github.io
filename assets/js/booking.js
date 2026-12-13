@@ -77,7 +77,9 @@ function initBooking() {
   const unavailable = document.getElementById('bookingUnavailable');
   const progressWrap = document.getElementById('bookingProgress');
   const questions = document.getElementById('bookingQuestions');
+  const handoff = document.getElementById('bookingHandoff');
   const fallback = document.getElementById('bookingFallback');
+  const longDraftHint = document.getElementById('longDraftHint');
   const fallbackLink = fallback.querySelector('a');
   const copyDetails = fallback.querySelector('details');
   const fallbackText = document.getElementById('bookingFallbackText');
@@ -128,6 +130,7 @@ function initBooking() {
   const canSendThroughSite = () => siteSendEnabled && Boolean(window.emailjs?.send);
   const updateSiteSend = () => {
     const available = canSendThroughSite();
+    if (handoff) handoff.hidden = available;
     submitButton.hidden = !available;
     if (reviewCopy) {
       reviewCopy.textContent = available
@@ -138,6 +141,8 @@ function initBooking() {
 
   const render = (focus = true) => {
     const service = form.elements.service.value;
+    const serviceLabel = steps[current].querySelector('[data-chosen-service]');
+    if (serviceLabel) serviceLabel.textContent = service;
     const editing = editingSchedule && service === EDITING_SERVICE;
     if (editingSchedule) {
       shootSchedule.hidden = editing;
@@ -216,7 +221,13 @@ function initBooking() {
     fallbackText.value = body;
     fallbackLink.href = longDraft ? withSubject : withBody;
     fallbackLink.textContent = longDraft ? 'Open your email app' : 'Open a prefilled email';
-    if (copyDetails) copyDetails.open = expand || longDraft;
+    if (longDraftHint) longDraftHint.hidden = !longDraft;
+    if (copyDetails) {
+      // Keep the copy step first in both reading and keyboard order for long drafts.
+      copyDetails.open = expand || longDraft;
+      if (longDraft) copyDetails.after(fallbackLink);
+      else copyDetails.before(fallbackLink);
+    }
     fallback.hidden = false;
   };
 

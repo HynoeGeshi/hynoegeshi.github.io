@@ -72,6 +72,35 @@ async function start(service = 'Nightlife', mode = 'enabled') {
 }
 async function readyForContact() {await start();await page.locator('#dateRange').fill('November 20');await page.locator('#location').fill('Chicago');await page.getByRole('button',{name:'Continue',exact:true}).click();await page.locator('#details').fill('Website QA, never sent.');await page.locator('#budgetNote').fill('500 dollars');await page.getByRole('button',{name:'Continue',exact:true}).click();await page.locator('#name').fill('Website QA');await page.locator('#email').fill('qa@example.invalid');}
 try {
+  await check('Mobile requests show the selected service and explain the email handoff before review', async () => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    try {
+      await page.goto(base + '/booking.html?test-site-send=paused');
+      const handoff = page.locator('#bookingHandoff');
+      assert.equal(await handoff.isVisible(), true);
+      assert.match(await handoff.textContent(), /send.*your email app/i);
+      for (const service of ['Nightlife', 'Portraits', 'Music / Artist Content', 'Events', 'Brand + Lifestyle', 'Editing Only']) {
+        await start(service, 'paused');
+        assert.equal(await handoff.isVisible(), true);
+        for (const step of ['schedule', 'vision', 'contact']) {
+          assert.equal(await currentStep.getAttribute('data-booking-step'), step);
+          const context = currentStep.locator('[data-chosen-service]');
+          assert.equal(await context.isVisible(), true);
+          assert.equal(await context.textContent(), service);
+          assert.equal(await currentStep.getByRole('heading').getAttribute('aria-describedby'), await context.getAttribute('id'));
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          if (step !== 'contact') await continueStep();
+        }
+        assert.equal(await page.evaluate(() => testSends.length), 0);
+      }
+      for (let i = 0; i < 3; i++) await currentStep.locator('[data-back]').click();
+      await page.locator('label[for="serviceEvents"]').click();
+      await continueStep();
+      assert.equal(await currentStep.locator('[data-chosen-service]').textContent(), 'Events');
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 900 });
+    }
+  });
   await check('Enter advances only the current schedule step', async()=>{await start();await page.locator('#dateRange').fill('November 20');await page.locator('#location').fill('Chicago');await page.locator('#location').press('Enter');assert.equal(await page.locator('.booking-step.active').getAttribute('data-booking-step'),'vision');assert.equal(await page.evaluate(()=>testSends.length),0);});
   await check('Enter on contact reaches review without sending', async()=>{await readyForContact();await page.locator('#email').press('Enter');assert.equal(await page.locator('.booking-step.active').getAttribute('data-booking-step'),'review');assert.equal(await page.evaluate(()=>testSends.length),0);});
   await check('Review includes the budget that will be sent', async()=>{await readyForContact();await page.getByRole('button',{name:'Review Request',exact:true}).click();assert.equal(await page.locator('[data-review="budgetNote"]').count(),1);assert.equal(await page.locator('[data-review="budgetNote"]').textContent(),'500 dollars');});
@@ -260,6 +289,13 @@ try {
 
     const fallback = page.locator('#bookingFallback');
     const draft = new URL(await fallback.getByRole('link', { name: 'Open your email app' }).getAttribute('href'));
+    const instructions = fallback.locator('#longDraftHint');
+    assert.equal(await instructions.isVisible(), true);
+    assert.match(await instructions.textContent(), /copy.*paste/i);
+    assert.equal(await fallback.evaluate(box => {
+      const top = selector => box.querySelector(selector).getBoundingClientRect().top;
+      return top('#longDraftHint') < top('#copyBookingText') && top('#copyBookingText') < top('a');
+    }), true);
     assert.equal(draft.pathname, 'hynoe.flicks@gmail.com');
     assert.deepEqual([...draft.searchParams.keys()], ['subject']);
     assert.equal(draft.searchParams.get('subject'), 'Booking Request - Hynoe Flicks - Nightlife');
@@ -284,6 +320,17 @@ try {
     assert.equal(await text.evaluate(el => document.activeElement === el), true);
     assert.equal(await text.evaluate(el => el.selectionEnd - el.selectionStart), (await text.inputValue()).length);
     assert.equal(await page.evaluate(() => testSends.length), 0);
+    await currentStep.locator('[data-back]').click();
+    await currentStep.locator('[data-back]').click();
+    await page.locator('#details').fill('A shorter request.');
+    await continueStep();
+    await continueStep();
+    assert.equal(await instructions.isVisible(), false);
+    assert.equal(await fallback.locator('details').getAttribute('open'), null);
+    assert.match(new URL(await fallback.locator('a').getAttribute('href')).searchParams.get('body'), /A shorter request/);
+    await page.keyboard.press('Tab');
+    assert.equal(await fallback.locator('a').evaluate(link => link === document.activeElement), true);
+    assert.equal(await page.locator('#successPanel').isVisible(), false);
   });
   await check('Deferred clipboard results stay attached to the request that was copied', async () => {
     await start('Nightlife', 'paused');

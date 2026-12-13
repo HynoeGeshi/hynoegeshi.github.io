@@ -3,8 +3,8 @@
   "short_name": "Hynoe Flicks",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08080c",
-  "theme_color": "#08080c",
+  "background_color": "#100e0d",
+  "theme_color": "#100e0d",
   "icons": [
     {
       "src": "/assets/img/brand/icon-192.png",
