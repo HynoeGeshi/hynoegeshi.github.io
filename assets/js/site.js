@@ -92,6 +92,7 @@ export function initSiteChrome() {
     el.addEventListener('click', () => trackEvent('email_click'));
   });
 
+  if (header && toggle && mobileNav) header.setAttribute('data-mobile-nav-ready', '');
   if (isReducedMotion()) document.documentElement.dataset.reducedMotion = 'true';
 
   const year = byId('year');

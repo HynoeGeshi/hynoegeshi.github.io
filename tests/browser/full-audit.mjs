@@ -66,6 +66,41 @@ try{
       assert.deepEqual(layout.clipped, [], path + ' clips enlarged text');
     }
   });
+  await check('Mobile navigation still works when JavaScript is blocked', async () => {
+    const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+    try {
+      const mobile = await noScript.newPage();
+      for (const path of pages) {
+        assert.equal((await mobile.goto(new URL(path, base).href)).status(), 200);
+        assert.equal(await mobile.locator('.nav-links').isVisible(), true, path);
+        assert.equal(await mobile.locator('#navToggle').isVisible(), false, path);
+        assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, path);
+      }
+      await mobile.goto(base);
+      await mobile.locator('.nav-links').getByRole('link', { name: 'Portfolio' }).click();
+      assert.equal(new URL(mobile.url()).hash, '#portfolio');
+      await mobile.locator('.nav-links').getByRole('link', { name: 'Request a Quote' }).click();
+      await mobile.waitForURL('**/booking.html');
+      assert.equal(await mobile.getByRole('link', { name: 'Email Hynoe Flicks' }).isVisible(), true);
+    } finally {
+      await noScript.close();
+    }
+  });
+  await check('Mobile photo viewer arrows sit beside the caption and still change photos', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await go('/');
+    await page.locator('.gallery-item').first().click();
+    const position = await page.locator('.lightbox-inner').evaluate(viewer => {
+      const bottom = viewer.getBoundingClientRect().bottom;
+      return [...viewer.querySelectorAll('.lightbox-nav')].map(arrow => Math.round(bottom - arrow.getBoundingClientRect().bottom));
+    });
+    assert.deepEqual(position, [8, 8]);
+    const first = await page.locator('#lightboxImage').getAttribute('src');
+    await page.locator('#lightboxNext').click();
+    assert.notEqual(await page.locator('#lightboxImage').getAttribute('src'), first);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#lightbox').isVisible(), false);
+  });
   for(const width of [1280,390,320]){
     await page.setViewportSize({width,height:900});
     for(const path of pages){
